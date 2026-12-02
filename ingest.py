@@ -1,5 +1,6 @@
 from pathlib import Path
-
+from embeddings import embed_document
+from database import get_database
 
 def read_policy() -> str:
     policy_path = (
@@ -40,5 +41,14 @@ if __name__ == "__main__":
     chunks = split_policy(policy_text)
     records = build_records(chunks)
 
+    database = get_database()
+
     for record in records:
-        print(record)
+        record["embedding"] = embed_document(record["content"])
+
+        database.table("policy_chunks").upsert(
+            record,
+            on_conflict="chunk_id"
+        ).execute()
+        
+        print(f"Saved: {record['chunk_id']}")
