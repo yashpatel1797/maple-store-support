@@ -12,7 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from usage_limits import reserve_daily_request
 from fastapi import Request
 from usage_limits import reserve_minute_request
+import logging
 
+logger = logging.getLogger("unicorn.error")
 class QuestionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=1000)
@@ -53,6 +55,11 @@ def ask_question(request: QuestionRequest, http_request: Request):
             )
         return answer_question(request.question)
     except GeminiAPIError as error:
+        logger.warning(
+            "Gemini API failure: code=% message=%s",
+            error.code,
+            error.message,
+        )
         raise HTTPException(
             status_code=503,
             detail="The AI service is temporarily unavailable. Please try again later."
