@@ -32,7 +32,14 @@ def home():
     return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.get("/health")
-def health_check():
+def health_check(request: Request):
+    if request.query_params.get("proxy_check"):
+        logger.info(
+            "Proxy diagnostic: xff=%r true_client=%r cf_client=%r",
+            request.headers.get("x-forwarded-for", "")[:512],
+            request.headers.get("true-client-ip", "")[:128],
+            request.headers.get("cf-connecting-ip", "")[:128],
+        )
     return { "status": "ok" }
 
 @app.post("/api/ask", response_model=AnswerResponse)
