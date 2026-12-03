@@ -56,7 +56,7 @@ def ask_question(request: QuestionRequest, http_request: Request):
         return answer_question(request.question)
     except GeminiAPIError as error:
         logger.warning(
-            "Gemini API failure: code=% message=%s",
+            "Gemini API failure: code=%s message=%s",
             error.code,
             error.message,
         )
