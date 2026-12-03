@@ -1,0 +1,17 @@
+# Local environment and credentials
+.venv/
+.env
+.env.*
+!.env.example
+
+# Git history and private notes
+.git/
+.learning/
+
+# Generated Python files
+__pycache__/
+*.pyc
+
+# Local editor settings
+.vscode/
+.idea/

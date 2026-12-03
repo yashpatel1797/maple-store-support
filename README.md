@@ -29,6 +29,7 @@ information, the assistant should say so.
 | Service failure handling | ✅ API errors and network timeouts handled |
 | Public usage limits | ✅ Shared daily and per-minute counters |
 | Web interface | ✅ Implemented |
+| Docker packaging | ✅ Built and verified locally |
 | Public deployment | 📋 Planned |
 
 ## 🧪 Automated Tests
@@ -57,3 +58,41 @@ Provider quotas apply independently.
 
 Client IP handling must be reviewed against the hosting
 provider's trusted proxy configuration before public deployment.
+
+## 🐳 Run with Docker
+
+Create a root `.env` file using `.env.example` as a template,
+then supply your own credentials. Keep `.env` out of Git.
+
+Build the image:
+
+```powershell
+docker build -t maple-store-support:local .
+```
+
+Run the application:
+
+```powershell
+docker run --rm --name maple-store-local --env-file .env -p 127.0.0.1:8001:8000 maple-store-support:local
+```
+
+Open:
+
+- Application: http://127.0.0.1:8001/
+- Health check: http://127.0.0.1:8001/health
+- API documentation: http://127.0.0.1:8001/docs
+
+Run the automated tests while the container is running:
+
+```powershell
+docker exec maple-store-local python -m unittest discover -s tests -v
+```
+
+Press **Ctrl+C** in the container's terminal to stop it.
+
+Credentials are supplied at runtime and excluded from the build
+context through `.dockerignore`. Rebuild the image after changing
+application files or dependencies.
+
+The application uses the `PORT` environment variable when provided,
+defaulting to `8000`.
