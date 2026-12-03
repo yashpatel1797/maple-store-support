@@ -13,6 +13,8 @@ from usage_limits import reserve_daily_request
 from fastapi import Request
 from usage_limits import reserve_minute_request
 import logging
+import os
+from ipaddress import ip_address
 
 logger = logging.getLogger("uvicorn.error")
 class QuestionRequest(BaseModel):
@@ -45,10 +47,23 @@ def health_check(request: Request):
 @app.post("/api/ask", response_model=AnswerResponse)
 def ask_question(request: QuestionRequest, http_request: Request):
     try:
-        if http_request.client is None:
-            client_ip = "unknown"
-        else:
+        if os.getenv("RENDER") == "true":
+            raw_ip = http_request.headers.get("true-client-ip", "")
+
+            try:
+                client_ip = str(ip_address(raw_ip))
+            except ValueError as error:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Unable to identify the client connection.",
+                ) from error
+        elif http_request.client is not None:
             client_ip = http_request.client.host
+        else:
+            raise HTTPException(
+                status_code=503,
+                detail="Unable to identify the client connection.",
+            )
 
         if not reserve_minute_request(client_ip):
             raise HTTPException(

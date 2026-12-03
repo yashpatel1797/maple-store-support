@@ -174,4 +174,23 @@ class AskEndpointTests(unittest.TestCase):
         mock_daily.assert_not_called()
         mock_answer.assert_not_called()
 
+    def test_render_uses_platform_client_ip(self):
+        with patch.dict("os.environ", {"RENDER": "true"}):
+            with patch(
+                "main.reserve_minute_request",
+                return_value=False,
+            ) as mock_minute:
+                with TestClient(app) as client:
+                    response = client.post(
+                        "/api/ask",
+                        json={"question": "Can I return a gift card?"},
+                        headers={
+                            "True-Client-IP": "198.51.100.7",
+                            "X-Forwarded-For": "203.0.113.123",
+                        },
+                    )
+
+        self.assertEqual(response.status_code, 429)
+        mock_minute.assert_called_once_with("198.51.100.7")
+
     
