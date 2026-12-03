@@ -7,11 +7,16 @@ from config import (
     EMBEDDING_MODEL,
     gemini_api_key,
 )
+import logging
 
 def _embed_text(text: str, task_type: str) -> list[float]:
     with genai.Client(api_key=gemini_api_key, 
             http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS)
         ) as client:
+        logging.getLogger("uvicorn.error").info(
+            "Starting Gemini embedding: model=%s",
+            EMBEDDING_MODEL,
+        )
         response = client.models.embed_content(
             model=EMBEDDING_MODEL,
             contents=text,
