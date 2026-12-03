@@ -1,7 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from google.genai.errors import APIError as GeminiAPIError
 from pydantic import BaseModel, Field, ConfigDict
 from schemas import AnswerResponse
 from answers import answer_question
+from postgrest.exceptions import APIError as DatabaseAPIError
+from httpx import TimeoutException as HttpxTimeout
+from httpx2 import TimeoutException as Httpx2Timeout
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from usage_limits import reserve_daily_request
+from fastapi import Request
+from usage_limits import reserve_minute_request
 
 class QuestionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -9,11 +19,51 @@ class QuestionRequest(BaseModel):
 
 
 app = FastAPI()
+BASE_DIR = Path(__file__).resolve().parent
+app.mount(
+    "/static",
+    StaticFiles(directory=BASE_DIR / "static"),
+    name="static",
+)
+@app.get("/", response_class=FileResponse)
+def home():
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.get("/health")
 def health_check():
     return { "status": "ok" }
 
 @app.post("/api/ask", response_model=AnswerResponse)
-def ask_question(request: QuestionRequest):
-    return answer_question(request.question)
+def ask_question(request: QuestionRequest, http_request: Request):
+    try:
+        if http_request.client is None:
+            client_ip = "unknown"
+        else:
+            client_ip = http_request.client.host
+
+        if not reserve_minute_request(client_ip):
+            raise HTTPException(
+                status_code=429,
+                detail="You've reached the per-minute request limit. Please try again next minute."
+            )
+        if not reserve_daily_request():
+            raise HTTPException(
+                status_code=429,
+                detail="The demo has reached its daily request limit. Please try again after 5:30 AM India time."
+            )
+        return answer_question(request.question)
+    except GeminiAPIError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The AI service is temporarily unavailable. Please try again later."
+        ) from error
+    except DatabaseAPIError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="We couldn't search the policies. Please try again later.",
+        ) from error
+    except (HttpxTimeout, Httpx2Timeout) as error:
+        raise HTTPException(
+            status_code=504,
+            detail="A required service took too long to respond. Please try again later.",
+        ) from error

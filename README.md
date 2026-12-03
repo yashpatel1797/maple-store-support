@@ -26,7 +26,34 @@ information, the assistant should say so.
 | AI-generated answers with source references | ✅ Implemented |
 | Citation ID validation | ✅ Implemented |
 | Insufficient-information responses | ✅ Implemented |
-| Service failure handling | 📋 Planned |
-| Public usage limits | 📋 Planned |
-| Web interface | 📋 Planned |
+| Service failure handling | ✅ API errors and network timeouts handled |
+| Public usage limits | ✅ Shared daily and per-minute counters |
+| Web interface | ✅ Implemented |
 | Public deployment | 📋 Planned |
+
+## 🧪 Automated Tests
+
+Run from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The tests cover input rejection, dependency error responses,
+usage-limit enforcement, and counter request formatting.
+External services are mocked, so this suite makes no Gemini
+or Supabase requests.
+
+## 🚦 Demo Usage Limits
+
+| Allowance | Limit | Reset |
+|---|---:|---|
+| Per client IP | 5 reserved requests | Each UTC clock minute |
+| Entire demo | 100 reserved requests | Midnight UTC / 5:30 AM India time |
+
+Reservations count even if subsequent processing fails.
+Visitors sharing an IP share the per-minute allowance.
+Provider quotas apply independently.
+
+Client IP handling must be reviewed against the hosting
+provider's trusted proxy configuration before public deployment.

@@ -12,6 +12,10 @@ supabase_secret_key = os.getenv("SUPABASE_SECRET_KEY")
 CHAT_MODEL = "gemini-3.5-flash-lite"
 EMBEDDING_MODEL = "gemini-embedding-001"
 EMBEDDING_DIMENSIONS = 1536
+GEMINI_TIMEOUT_MS = 30_000
+DATABASE_TIMEOUT_SECONDS = 15
+DAILY_REQUEST_LIMIT = 100
+PER_MINUTE_REQUEST_LIMIT = 5
 
 if __name__ == "__main__":
     if gemini_api_key:

@@ -1,6 +1,7 @@
 from google import genai
 from google.genai import types
 from math import sqrt
+from config import GEMINI_TIMEOUT_MS
 from config import (
     EMBEDDING_DIMENSIONS,
     EMBEDDING_MODEL,
@@ -8,7 +9,9 @@ from config import (
 )
 
 def _embed_text(text: str, task_type: str) -> list[float]:
-    with genai.Client(api_key=gemini_api_key) as client:
+    with genai.Client(api_key=gemini_api_key, 
+            http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS)
+        ) as client:
         response = client.models.embed_content(
             model=EMBEDDING_MODEL,
             contents=text,

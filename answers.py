@@ -3,7 +3,7 @@ from google import genai
 from google.genai import types
 from config import CHAT_MODEL, gemini_api_key
 from schemas import GeneratedAnswer, AnswerResponse, Source
-
+from config import GEMINI_TIMEOUT_MS
 def build_context(passages: list[dict]) -> str:
     sections = []
 
@@ -33,7 +33,9 @@ def answer_question(question: str) -> AnswerResponse:
         "Keep the answer concise."
     )
 
-    with genai.Client(api_key=gemini_api_key) as client:
+    with genai.Client(api_key=gemini_api_key,
+            http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS)
+        ) as client:
         response = client.models.generate_content(
             model=CHAT_MODEL,
             contents=f"Question:\n{question}\n\nPolicy passages:\n{context}",
