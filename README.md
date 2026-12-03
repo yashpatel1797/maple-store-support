@@ -3,9 +3,22 @@
 A document-grounded support assistant for answering store policy
 questions with supporting sources.
 
-> 🚧 In development. The backend supports policy ingestion, semantic
-> retrieval, and AI-generated answers with source references.
-> The web interface and public deployment are planned.
+> 🚧 Learning demo, deployed on Render Free. The web interface supports
+> policy questions, answers with source references, and clear responses
+> when the available policies do not contain enough information.
+
+## 🌐 Live Demo
+
+[Try Maple Store Support](https://maple-store-support-us.onrender.com/)
+
+Example question: “Can I return a gift card?”
+
+Try “Do you ship internationally?” to see an insufficient-information
+response. The fictional knowledge base currently contains return policies.
+
+Hosted on Render's Free plan. After inactivity, the first visit
+may take about a minute while the service wakes up.
+Usage limits and provider quotas apply.
 
 ## 🎯 Project Goal
 
@@ -30,7 +43,7 @@ information, the assistant should say so.
 | Public usage limits | ✅ Shared daily and per-minute counters |
 | Web interface | ✅ Implemented |
 | Docker packaging | ✅ Built and verified locally |
-| Public deployment | 📋 Planned |
+| Public deployment | ✅ Deployed on Render Free |
 
 ## 🧪 Automated Tests
 
@@ -56,8 +69,33 @@ Reservations count even if subsequent processing fails.
 Visitors sharing an IP share the per-minute allowance.
 Provider quotas apply independently.
 
-Client IP handling must be reviewed against the hosting
-provider's trusted proxy configuration before public deployment.
+The Render deployment uses forwarded client IPs for the minute allowance.
+Forwarded-header spoof resistance has not been independently verified;
+per-IP limits are a demo safeguard, not user authentication.
+
+## ☁️ Deployment
+
+| Setting | Value |
+|---|---|
+| Hosting | Render Free web service |
+| Region | Oregon (US West) |
+| Runtime | Docker |
+| Branch | `main` |
+| Health check | `/health` |
+| Application port | Render-provided `PORT`, with a local default of `8000` |
+
+Configure `GEMINI_API_KEY`, `SUPABASE_URL`, and `SUPABASE_SECRET_KEY`
+as private environment variables in Render. Use `.env.example` for the
+required setting names; never commit real credentials.
+
+The current Render service also sets `FORWARDED_ALLOW_IPS=*` to process
+forwarded client addresses. This trusts all connecting proxies and relies
+on Render's managed ingress. Do not reuse this setting on other hosts
+without reviewing their proxy trust boundaries.
+
+The database remains in Supabase and is shared with local development.
+Run SQL migrations in filename order and ingest policies separately;
+application startup does not initialize or populate the database.
 
 ## 🐳 Run with Docker
 
