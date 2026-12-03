@@ -14,7 +14,7 @@ from fastapi import Request
 from usage_limits import reserve_minute_request
 import logging
 
-logger = logging.getLogger("unicorn.error")
+logger = logging.getLogger("uvicorn.error")
 class QuestionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=1000)
